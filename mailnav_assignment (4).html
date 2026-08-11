@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inbox Navigator — 2025–2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,400&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ─────────────────────────────────────────────── */
+:root {
+  --bg:       #F5F7F2;   /* warm white with a green tint    */
+  --bg2:      #EDF0E8;   /* slightly deeper                 */
+  --surface:  #FFFFFF;
+  --ink:      #1E2419;   /* near-black with green hue       */
+  --muted:    #7A8572;
+  --border:   #D8DDD1;
+  --sage:     #5C7A5A;   /* primary sage green              */
+  --sage-l:   #C8D9C4;
+  --sage-xl:  #E8F0E5;
+  --gold:     #B5892A;
+  --gold-l:   #F5EDD4;
+
+  /* category palette — earthy, not default-blue */
+  --uni:      #4A7C6F;  --uni-l:    #D0E8E3;
+  --jobs:     #7A5C3A;  --jobs-l:   #F0E4D0;
+  --shop:     #8B4A6B;  --shop-l:   #F0D8E8;
+  --bank:     #4A6B8B;  --bank-l:   #D0DFF0;
+  --pay:      #5C7A5A;  --pay-l:    #D0E8CC;
+  --supp:     #8B6B3A;  --supp-l:   #F0E4CC;
+
+  --r: 10px;
+  --shadow: 0 2px 12px rgba(30,36,25,0.08);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  /* subtle grain texture via svg */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+}
+
+/* ── HEADER ────────────────────────────────────────────── */
+.hdr {
+  background: var(--ink);
+  height: 58px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 300;
+  border-bottom: 2px solid var(--sage);
+}
+.logo {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--sage-l);
+  letter-spacing: -0.01em;
+}
+.logo em { font-style: italic; color: var(--gold); }
+.hdr-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--sage-l);
+  background: rgba(92,122,90,0.25);
+  border: 1px solid rgba(92,122,90,0.4);
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-left: auto;
+}
+.hdr-nav { display: flex; gap: 4px; }
+.vbtn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 14px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #8a9e88;
+  cursor: pointer;
+  transition: .18s;
+  letter-spacing: 0.01em;
+}
+.vbtn:hover { color: var(--sage-l); border-color: rgba(92,122,90,0.4); }
+.vbtn.on { background: var(--sage); color: #fff; border-color: var(--sage); }
+
+/* ── FILTER BAR ─────────────────────────────────────────── */
+.fbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  box-shadow: 0 1px 0 var(--border);
+}
+.flbl {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: 2px;
+}
+.chip {
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 4px 13px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: .18s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.chip:hover { border-color: var(--sage); color: var(--sage); }
+.chip .cdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.chip.on { color: var(--surface); border-color: transparent; }
+.chip.on.c-uni  { background: var(--uni);  }
+.chip.on.c-jobs { background: var(--jobs); }
+.chip.on.c-shop { background: var(--shop); }
+.chip.on.c-bank { background: var(--bank); }
+.chip.on.c-pay  { background: var(--pay);  }
+.chip.on.c-supp { background: var(--supp); }
+.srch {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--ink);
+  width: 180px;
+  outline: none;
+  margin-left: auto;
+  transition: .18s;
+}
+.srch:focus { border-color: var(--sage); background: white; }
+
+/* ── LAYOUT ─────────────────────────────────────────────── */
+.layout {
+  display: flex;
+  height: calc(100vh - 58px - 48px);
+}
+
+/* ── SIDEBAR ────────────────────────────────────────────── */
+.side {
+  width: 220px;
+  flex-shrink: 0;
+  background: beige;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.s-section-title {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.s-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.s-stat strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink);
+}
+.s-cat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: .15s;
+  margin-bottom: 1px;
+}
+.s-cat-row:hover { background: var(--bg2); }
+.s-cat-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+.s-cat-name { font-size: 12px; font-weight: 500; flex: 1; }
+.s-cat-n { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+.s-bar { height: 3px; background: var(--bg2); border-radius: 2px; margin-top: 2px; overflow: hidden; }
+.s-fill { height: 100%; border-radius: 2px; transition: width .4s; }
+.s-yr { display: flex; align-items: center; gap: 7px; padding: 4px 4px; border-radius: 5px; margin-bottom: 2px; }
+.s-yr-lbl { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); width: 36px; }
+.s-yr-track { flex: 1; height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; }
+.s-yr-fill { height: 100%; border-radius: 3px; background: var(--sage); opacity: .7; }
+.s-yr-n { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+
+/* ── MAIN BODY ──────────────────────────────────────────── */
+.body { flex: 1; overflow: hidden; position: relative; }
+.vpane { position: absolute; inset: 0; overflow-y: auto; display: none; }
+.vpane.on { display: block; }
+
+/* ══════════════════════════════════════════════════════════
+   TIMELINE — swimlane style, one lane per category
+══════════════════════════════════════════════════════════ */
+#v-tl { padding: 24px 28px; background: var(--bg); }
+
+.tl-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.tl-year-label {
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--sage);
+}
+.tl-year-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* month ruler */
+.tl-ruler {
+  display: grid;
+  grid-template-columns: 90px repeat(12, 1fr);
+  gap: 2px;
+  margin-bottom: 4px;
+  padding-left: 0;
+}
+.tl-ruler-blank { }
+.tl-mo-lbl {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  padding: 2px 0;
+}
+
+/* swimlane rows */
+.tl-lane {
+  display: grid;
+  grid-template-columns: 90px repeat(12, 1fr);
+  gap: 2px;
+  margin-bottom: 3px;
+  align-items: center;
+}
+.tl-lane-lbl {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  padding-right: 8px;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tl-cell {
+  height: 28px;
+  border-radius: 5px;
+  background: var(--bg2);
+  cursor: pointer;
+  transition: .15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.tl-cell:hover { filter: brightness(1.1); transform: scaleY(1.06); }
+.tl-cell-fill {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  border-radius: 5px;
+  transition: height .3s;
+  min-height: 0;
+}
+.tl-cell-n {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  font-weight: 500;
+  color: black;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* expanded month strip */
+.tl-strip {
+  grid-column: 2 / 14;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0;
+}
+.tl-strip.open { display: flex; }
+.erow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+  transition: .14s;
+  font-size: 12px;
+}
+.erow:hover { border-color: var(--sage); background: var(--sage-xl); transform: translateX(3px); }
+.edot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.esubj { flex: 1; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eto { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.edt { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+
+/* ══════════════════════════════════════════════════════════
+   LIST — magazine card grid
+══════════════════════════════════════════════════════════ */
+#v-list { background: var(--bg); }
+.ltbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ssort {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  outline: none;
+}
+.lcnt {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+/* grid of cards */
+.elist {
+  padding: 20px 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.ecard {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: .18s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.ecard::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: 2px 0 0 2px;
+}
+.ecard:hover {
+  border-color: var(--sage);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.ecard-top { display: flex; align-items: center; gap: 8px; }
+.ecard-tag {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.ecard-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.ecard-subj {
+  font-family: 'Fraunces', serif;
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ecard-from {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ══════════════════════════════════════════════════════════
+   HEATMAP — dot matrix style
+   Each dot = 1 email, arranged in a month grid
+══════════════════════════════════════════════════════════ */
+#v-heat { padding: 24px 28px; background: var(--bg); }
+.ht-title {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.ht-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+/* calendar grid — year rows, month cols */
+.hm-grid {
+  display: grid;
+  grid-template-columns: 44px repeat(12, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.hm-col-lbl {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  padding-bottom: 3px;
+}
+.hm-row-lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 6px;
+}
+.hm-cell {
+  background: var(--bg2);
+  border-radius: 7px;
+  padding: 6px;
+  cursor: pointer;
+  transition: .15s;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border: 1.5px solid transparent;
+  position: relative;
+}
+.hm-cell:hover {
+  border-color: var(--sage);
+  background: var(--sage-xl);
+  transform: scale(1.03);
+}
+.hm-cell-n {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+/* dot grid inside each cell */
+.hm-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  flex: 1;
+  align-content: flex-start;
+}
+.hm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: transform .1s;
+}
+.hm-dot:hover { transform: scale(1.5); }
+
+/* legend */
+.hm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.hm-leg-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hm-leg-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+/* breakdown bars */
+.hm-breakdown {
+  margin-top: 24px;
+}
+.hm-brow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.hm-bsw { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.hm-blbl { font-size: 12px; font-weight: 500; width: 90px; }
+.hm-btrack { flex: 1; height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; }
+.hm-bfill { height: 100%; border-radius: 3px; transition: width .5s; }
+.hm-bval { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+
+/* ── DRAWER ─────────────────────────────────────────────── */
+.drawer {
+  position: fixed;
+  right: 0; top: 58px;
+  width: 360px;
+  height: calc(100vh - 58px);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  z-index: 200;
+  transform: translateX(100%);
+  transition: transform .28s cubic-bezier(.4,0,.2,1);
+  overflow-y: auto;
+  padding: 24px 20px;
+}
+.drawer.open { transform: translateX(0); }
+.d-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+  transition: .15s;
+}
+.d-close:hover { background: var(--ink); color: white; border-color: var(--ink); }
+.d-accent-bar { height: 3px; border-radius: 2px; margin-bottom: 16px; }
+.d-subj {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.4;
+  margin-bottom: 14px;
+  color: var(--ink);
+}
+.d-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--bg2);
+  font-size: 12px;
+  gap: 8px;
+}
+.d-key { color: var(--muted); font-weight: 500; }
+.d-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink); text-align: right; }
+.d-body {
+  margin: 16px 0;
+  padding: 14px;
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--ink);
+  border-left: 3px solid var(--sage);
+}
+.d-navs { display: flex; gap: 8px; margin-top: 16px; }
+.d-nav {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .15s;
+  color: var(--ink);
+}
+.d-nav:hover { background: var(--sage); color: white; border-color: var(--sage); }
+.d-rel-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 18px 0 8px;
+}
+.d-rel-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: var(--bg);
+  cursor: pointer;
+  transition: .14s;
+  font-size: 11.5px;
+  margin-bottom: 4px;
+  border: 1px solid transparent;
+}
+.d-rel-item:hover { background: var(--sage-xl); border-color: var(--sage-l); }
+
+/* ── UTILS ──────────────────────────────────────────────── */
+@keyframes fadein { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+.fadein { animation: fadein .22s ease both; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="logo">Anish's<em>Inbox</em></div>
+  <div style="font-size:12px;color:#84869e;letter-spacing:.1em;text-transform:uppercase">2025 – 2026</div>
+  <div class="hdr-nav">
+    <button class="vbtn on" id="btn-tl"   onclick="switchView('tl')">⏱ Timeline</button>
+    <button class="vbtn"    id="btn-list" onclick="switchView('list')">▦ Grid</button>
+    <button class="vbtn"    id="btn-heat" onclick="switchView('heat')">● Dot map</button>
+  </div>
+  <div class="hdr-pill" id="hdr-pill">100 emails</div>
+</header>
+
+<!-- FILTER BAR -->
+<div class="fbar">
+  <span class="flbl">Filter:</span>
+  <button class="chip on c-uni"  data-f="uni"  onclick="tog(this)"><span class="cdot" style="background:#4A7C6F"></span>University</button>
+  <button class="chip on c-jobs" data-f="jobs" onclick="tog(this)"><span class="cdot" style="background:#7A5C3A"></span>Jobs</button>
+  <button class="chip on c-shop" data-f="shop" onclick="tog(this)"><span class="cdot" style="background:#8B4A6B"></span>Shopping</button>
+  <button class="chip on c-bank" data-f="bank" onclick="tog(this)"><span class="cdot" style="background:#4A6B8B"></span>Banking</button>
+  <button class="chip on c-pay"  data-f="pay"  onclick="tog(this)"><span class="cdot" style="background:#5C7A5A"></span>Payslips</button>
+  <button class="chip on c-supp" data-f="supp" onclick="tog(this)"><span class="cdot" style="background:#8B6B3A"></span>Support</button>
+  <input class="srch" placeholder="Search subject or sender…" oninput="doSearch(this.value)">
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="side">
+    <div>
+      <div class="s-section-title">Overview</div>
+      <div class="s-stat"><span>Total emails</span><strong>100</strong></div>
+      <div class="s-stat"><span>Visible</span><strong id="s-vis">100</strong></div>
+      <div class="s-stat"><span>Date range</span><strong>2025–26</strong></div>
+      <div class="s-stat"><span>Senders</span><strong>22</strong></div>
+    </div>
+    <div>
+      <div class="s-section-title">By Category</div>
+      <div id="side-cats"></div>
+    </div>
+    <div>
+      <div class="s-section-title">By Year</div>
+      <div id="side-yrs"></div>
+    </div>
+    <div>
+      <div class="s-section-title">Top Senders</div>
+      <div id="side-snd"></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="body">
+
+    <!-- TIMELINE -->
+    <div class="vpane on" id="v-tl">
+      <div id="tl-inner" style="padding:24px 28px"></div>
+    </div>
+
+    <!-- LIST GRID -->
+    <div class="vpane" id="v-list">
+      <div class="ltbar">
+        <span style="font-size:11px;font-weight:600;color:var(--muted)">Sort:</span>
+        <select class="ssort" onchange="sortMode=this.value;buildList(vis())">
+          <option value="dd">Newest first</option>
+          <option value="da">Oldest first</option>
+          <option value="cat">By category</option>
+          <option value="snd">By sender</option>
+        </select>
+        <span class="lcnt" id="list-cnt">100 emails</span>
+      </div>
+      <div class="elist" id="elist"></div>
+    </div>
+
+    <!-- DOT MAP -->
+    <div class="vpane" id="v-heat">
+      <div id="heat-inner" style="padding:24px 28px"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer" id="drawer">
+  <button class="d-close" onclick="closeDrawer()">✕</button>
+  <div id="dcontent"></div>
+</div>
+
+<script>
+// ── CONFIG ───────────────────────────────────────────────────
+const CATS = {
+  uni:  { label:"University", col:"#4A7C6F", bg:"#D0E8E3" },
+  jobs: { label:"Jobs",       col:"#7A5C3A", bg:"#F0E4D0" },
+  shop: { label:"Shopping",   col:"#8B4A6B", bg:"#F0D8E8" },
+  bank: { label:"Banking",    col:"#4A6B8B", bg:"#D0DFF0" },
+  pay:  { label:"Payslip",    col:"#5C7A5A", bg:"#D0E8CC" },
+  supp: { label:"Support",    col:"#8B6B3A", bg:"#F0E4CC" },
+};
+const CATKEYS = Object.keys(CATS);
+const MOS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+const PREVIEWS = {
+  uni:  "This is an automated notification from the University of Waikato. Please log in to Moodle to view the full details. If you have any questions, contact the Student Hub.",
+  jobs: "Thank you for your interest in this position. We have reviewed your application and would like to provide you with an update. Please read the full message for next steps.",
+  shop: "Great news — your Temu order is on its way! You can track your parcel using the link below. Estimated delivery is within 7–14 business days to your New Zealand address.",
+  bank: "This is an automated notification from your bank. A transaction has occurred on your account. If you did not authorise this activity, please contact us immediately.",
+  pay:  "Your payslip for the current pay period is now available. Please log in to the HR portal or open the attached PDF to view your earnings, tax, and KiwiSaver contributions.",
+  supp: "Thank you for contacting our support team. We have received your query and a member of our team will respond within 1–2 business days. Your reference number is included above.",
+};
+
+// ── EMAIL DATA — all subject dates match date fields ─────────
+const RAW = [
+  {id:1,  cat:"uni",  subject:"Assignment 2 submission confirmation — COMPX532",       sender:"Moodle Notifications <moodle@waikato.ac.nz>",          date:"2025-03-05"},
+  {id:2,  cat:"uni",  subject:"Group project meeting — INFO202 Wednesday 3pm",         sender:"Dr. Sarah Mitchell <s.mitchell@waikato.ac.nz>",         date:"2025-03-12"},
+  {id:3,  cat:"uni",  subject:"Your assignment has been graded — DSIGN532",            sender:"Moodle Notifications <moodle@waikato.ac.nz>",           date:"2025-03-20"},
+  {id:4,  cat:"uni",  subject:"Reminder: Assignment 3 due Friday 11:59pm",            sender:"Prof. James Huang <j.huang@waikato.ac.nz>",              date:"2025-04-03"},
+  {id:5,  cat:"uni",  subject:"Lecture recording available — Week 8 COMPX532",        sender:"Moodle Notifications <moodle@waikato.ac.nz>",            date:"2025-04-11"},
+  {id:6,  cat:"uni",  subject:"Academic integrity reminder — Semester 1 2025",        sender:"Waikato Student Hub <hub@waikato.ac.nz>",                date:"2025-02-14"},
+  {id:7,  cat:"uni",  subject:"Timetable clash — please contact student hub",         sender:"Waikato Student Hub <hub@waikato.ac.nz>",                date:"2025-02-20"},
+  {id:8,  cat:"uni",  subject:"Your grade has been released — COMP101",               sender:"Moodle Notifications <moodle@waikato.ac.nz>",            date:"2025-04-25"},
+  {id:9,  cat:"uni",  subject:"Group project feedback — INFO202",                     sender:"Dr. Sarah Mitchell <s.mitchell@waikato.ac.nz>",         date:"2025-04-28"},
+  {id:10, cat:"uni",  subject:"Extension approved — DSIGN532 Assignment 1",           sender:"Dr. Aroha Tane <a.tane@waikato.ac.nz>",                  date:"2025-03-30"},
+  {id:11, cat:"uni",  subject:"Exam timetable published — Semester 2 2025",           sender:"Waikato Student Hub <hub@waikato.ac.nz>",                date:"2025-08-05"},
+  {id:12, cat:"uni",  subject:"Library resource access — new databases available",    sender:"noreply@waikato.ac.nz",                                  date:"2025-08-12"},
+  {id:13, cat:"uni",  subject:"Assignment 1 feedback from Dr. Mitchell",              sender:"Dr. Sarah Mitchell <s.mitchell@waikato.ac.nz>",         date:"2025-08-22"},
+  {id:14, cat:"uni",  subject:"Missed lecture catch-up — Week 5 recording",           sender:"Moodle Notifications <moodle@waikato.ac.nz>",            date:"2025-09-03"},
+  {id:15, cat:"uni",  subject:"Final project submission confirmed — COMPX532",        sender:"Moodle Notifications <moodle@waikato.ac.nz>",            date:"2025-10-17"},
+  {id:16, cat:"uni",  subject:"Semester 2 enrolment confirmation",                    sender:"Waikato Student Hub <hub@waikato.ac.nz>",                date:"2025-07-01"},
+  {id:17, cat:"uni",  subject:"Workshop reminder — Friday 10am Room G.1",            sender:"Prof. James Huang <j.huang@waikato.ac.nz>",              date:"2025-09-18"},
+  {id:18, cat:"uni",  subject:"Peer review task — INFO202 due Monday",               sender:"Dr. Sarah Mitchell <s.mitchell@waikato.ac.nz>",         date:"2025-10-02"},
+  {id:19, cat:"uni",  subject:"IT system maintenance — student portal",              sender:"noreply@waikato.ac.nz",                                  date:"2025-06-10"},
+  {id:20, cat:"uni",  subject:"Assignment 2 clarification from Prof. Huang",         sender:"Prof. James Huang <j.huang@waikato.ac.nz>",              date:"2025-09-25"},
+  {id:21, cat:"uni",  subject:"Moodle quiz available — Week 10",                     sender:"Moodle Notifications <moodle@waikato.ac.nz>",            date:"2025-10-08"},
+  {id:22, cat:"uni",  subject:"Reminder: Assignment 4 due Friday 11:59pm",           sender:"Dr. Aroha Tane <a.tane@waikato.ac.nz>",                  date:"2026-03-28"},
+  {id:23, cat:"uni",  subject:"Group project member added — DSIGN532",               sender:"Moodle Notifications <moodle@waikato.ac.nz>",            date:"2026-02-18"},
+  {id:24, cat:"uni",  subject:"Your assignment has been graded — COMPX532",          sender:"Moodle Notifications <moodle@waikato.ac.nz>",            date:"2026-04-10"},
+  {id:25, cat:"uni",  subject:"Student services appointment confirmed",              sender:"Waikato Student Hub <hub@waikato.ac.nz>",                date:"2026-03-05"},
+  {id:26, cat:"jobs", subject:"Your application has been received — Seek",            sender:"no-reply@seek.com.au",                                   date:"2025-01-08"},
+  {id:27, cat:"jobs", subject:"Interview invitation — Barista role Hamilton",         sender:"careers@mccafe.co.nz",                                   date:"2025-01-15"},
+  {id:28, cat:"jobs", subject:"Application update: position has been filled",         sender:"no-reply@seek.com.au",                                   date:"2025-01-22"},
+  {id:29, cat:"jobs", subject:"New jobs matching your profile — Indeed",              sender:"no-reply@indeed.com",                                    date:"2025-02-03"},
+  {id:30, cat:"jobs", subject:"Thank you for applying — Hospitality NZ",             sender:"recruitment@hospitality.co.nz",                          date:"2025-02-10"},
+  {id:31, cat:"jobs", subject:"We reviewed your CV — next steps inside",             sender:"hr@countdown.co.nz",                                     date:"2025-07-07"},
+  {id:32, cat:"jobs", subject:"Job alert: 3 new roles near Hamilton",                sender:"no-reply@indeed.com",                                    date:"2025-07-14"},
+  {id:33, cat:"jobs", subject:"Application unsuccessful — thank you for applying",   sender:"no-reply@seek.com.au",                                   date:"2025-07-21"},
+  {id:34, cat:"jobs", subject:"Phone interview scheduled — Thursday 2pm",            sender:"careers@mccafe.co.nz",                                   date:"2025-08-04"},
+  {id:35, cat:"jobs", subject:"Congratulations — job offer enclosed",                sender:"hr@hamiltonhospitality.co.nz",                           date:"2025-08-18"},
+  {id:36, cat:"jobs", subject:"Reference check request — please respond",            sender:"hr@hamiltonhospitality.co.nz",                           date:"2025-08-12"},
+  {id:37, cat:"jobs", subject:"Your Seek profile was viewed 12 times",               sender:"no-reply@seek.com.au",                                   date:"2025-01-29"},
+  {id:38, cat:"jobs", subject:"Trial shift confirmed — Saturday 9am",                sender:"careers@mccafe.co.nz",                                   date:"2025-08-25"},
+  {id:39, cat:"jobs", subject:"Application status update — under review",            sender:"no-reply@indeed.com",                                    date:"2025-02-17"},
+  {id:40, cat:"jobs", subject:"Indeed: 5 new matches this week",                     sender:"no-reply@indeed.com",                                    date:"2025-07-28"},
+  {id:41, cat:"jobs", subject:"Second interview — please confirm availability",      sender:"hr@hamiltonhospitality.co.nz",                           date:"2025-08-08"},
+  {id:42, cat:"jobs", subject:"Offer letter attached — please sign and return",      sender:"hr@hamiltonhospitality.co.nz",                           date:"2025-08-22"},
+  {id:43, cat:"jobs", subject:"New jobs matching your profile — Indeed",             sender:"no-reply@indeed.com",                                    date:"2026-01-06"},
+  {id:44, cat:"jobs", subject:"Job alert: hospitality roles near Hamilton",          sender:"no-reply@seek.com.au",                                   date:"2026-01-20"},
+  {id:45, cat:"jobs", subject:"Your application has been received — Indeed",         sender:"no-reply@indeed.com",                                    date:"2026-02-03"},
+  {id:46, cat:"shop", subject:"Your Temu order has been shipped! #TM8842",           sender:"noreply@temu.com",                                       date:"2025-03-08"},
+  {id:47, cat:"shop", subject:"Order confirmed — estimated delivery 7–14 days",      sender:"orders@temu.com",                                        date:"2025-05-14"},
+  {id:48, cat:"shop", subject:"Temu: your package is out for delivery",              sender:"delivery@temu.com",                                      date:"2025-05-22"},
+  {id:49, cat:"shop", subject:"Order delivered — how was your experience?",          sender:"noreply@temu.com",                                       date:"2025-05-28"},
+  {id:50, cat:"shop", subject:"Return request approved — refund in 3–5 days",       sender:"noreply@temu.com",                                       date:"2025-06-04"},
+  {id:51, cat:"shop", subject:"Your Temu order #TM9210 has been dispatched",        sender:"orders@temu.com",                                        date:"2025-09-11"},
+  {id:52, cat:"shop", subject:"Package update — customs clearance in progress",      sender:"delivery@temu.com",                                      date:"2025-09-18"},
+  {id:53, cat:"shop", subject:"Order #TM7731 delivered to Hamilton",                 sender:"noreply@temu.com",                                       date:"2025-10-05"},
+  {id:54, cat:"shop", subject:"Refund processed — $12.40 to your card",             sender:"noreply@temu.com",                                       date:"2025-11-03"},
+  {id:55, cat:"shop", subject:"Order tracking update — arrived in NZ",              sender:"delivery@temu.com",                                      date:"2025-12-01"},
+  {id:56, cat:"shop", subject:"Temu: limited time deal on your wishlist items",      sender:"noreply@temu.com",                                       date:"2025-12-15"},
+  {id:57, cat:"shop", subject:"Order confirmed — free shipping applied",             sender:"orders@temu.com",                                        date:"2026-01-10"},
+  {id:58, cat:"shop", subject:"Your Temu order #TM1045 has been shipped",           sender:"noreply@temu.com",                                       date:"2026-02-14"},
+  {id:59, cat:"shop", subject:"Temu: your package is out for delivery",             sender:"delivery@temu.com",                                      date:"2026-03-03"},
+  {id:60, cat:"shop", subject:"Order delivered — how was your experience?",         sender:"noreply@temu.com",                                       date:"2026-04-01"},
+  {id:61, cat:"bank", subject:"ASB: transaction alert — $45.20 at Pak'nSave",       sender:"alerts@asb.co.nz",                                       date:"2025-01-12"},
+  {id:62, cat:"bank", subject:"ASB: your weekly statement is ready",                sender:"statements@asb.co.nz",                                   date:"2025-02-01"},
+  {id:63, cat:"bank", subject:"ASB: payment received — $320.00",                   sender:"alerts@asb.co.nz",                                       date:"2025-03-15"},
+  {id:64, cat:"bank", subject:"ASB: direct debit confirmed — rent $650",            sender:"alerts@asb.co.nz",                                       date:"2025-04-02"},
+  {id:65, cat:"bank", subject:"ASB: low balance alert — account ending 4421",       sender:"no-reply@asb.co.nz",                                     date:"2025-05-07"},
+  {id:66, cat:"bank", subject:"Niciasia Bank: transaction notification",            sender:"noreply@niciasia.com.np",                                date:"2025-06-18"},
+  {id:67, cat:"bank", subject:"Niciasia Bank: international transfer received",     sender:"alerts@niciasia.com.np",                                 date:"2025-07-22"},
+  {id:68, cat:"bank", subject:"ASB: your eStatements are ready to view",           sender:"statements@asb.co.nz",                                   date:"2025-08-01"},
+  {id:69, cat:"bank", subject:"ASB: Visa debit transaction — $12.99 Spotify",      sender:"alerts@asb.co.nz",                                       date:"2025-09-14"},
+  {id:70, cat:"bank", subject:"Niciasia Bank: account statement — Sep 2025",       sender:"noreply@niciasia.com.np",                                date:"2025-10-01"},
+  {id:71, cat:"bank", subject:"ASB: card transaction alert — $89.00 Countdown",    sender:"alerts@asb.co.nz",                                       date:"2025-11-08"},
+  {id:72, cat:"bank", subject:"ASB: your term deposit matures in 7 days",          sender:"no-reply@asb.co.nz",                                     date:"2025-12-10"},
+  {id:73, cat:"bank", subject:"ASB: payment to IRD confirmed",                     sender:"alerts@asb.co.nz",                                       date:"2026-02-05"},
+  {id:74, cat:"bank", subject:"Niciasia Bank: OTP for account login",              sender:"noreply@niciasia.com.np",                                date:"2026-03-11"},
+  {id:75, cat:"bank", subject:"ASB: scheduled payment — student loan $80",         sender:"alerts@asb.co.nz",                                       date:"2026-04-02"},
+  {id:76, cat:"pay",  subject:"Your payslip is ready — 17 Jan 2025",               sender:"payroll@cafegroup.co.nz",                                date:"2025-01-17"},
+  {id:77, cat:"pay",  subject:"Weekly payslip available — 10 Apr 2025",            sender:"payroll@cafegroup.co.nz",                                date:"2025-04-10"},
+  {id:78, cat:"pay",  subject:"Payslip notification — week ending 11 May 2025",    sender:"hr@hamiltonhospitality.co.nz",                           date:"2025-05-11"},
+  {id:79, cat:"pay",  subject:"Payroll: payslip for period ending 30 Sep 2025",    sender:"noreply@myob.com",                                       date:"2025-09-30"},
+  {id:80, cat:"pay",  subject:"Payslip — week ending 14 Dec 2025",                 sender:"payroll@cafegroup.co.nz",                                date:"2025-12-14"},
+  {id:81, cat:"pay",  subject:"Your payslip for week ending 14 Jan 2026",          sender:"payroll@cafegroup.co.nz",                                date:"2026-01-14"},
+  {id:82, cat:"pay",  subject:"Payslip ready — week ending 21 Jan 2026",           sender:"payroll@cafegroup.co.nz",                                date:"2026-01-21"},
+  {id:83, cat:"pay",  subject:"Weekly payslip — 28 Jan 2026",                      sender:"hr@hamiltonhospitality.co.nz",                           date:"2026-01-28"},
+  {id:84, cat:"pay",  subject:"Your payslip is now available — 4 Feb 2026",        sender:"payroll@cafegroup.co.nz",                                date:"2026-02-04"},
+  {id:85, cat:"pay",  subject:"MYOB: payslip for period ending 18 Feb 2026",       sender:"noreply@myob.com",                                       date:"2026-02-18"},
+  {id:86, cat:"pay",  subject:"Your payslip — week ending 25 Feb 2026",            sender:"payroll@cafegroup.co.nz",                                date:"2026-02-25"},
+  {id:87, cat:"pay",  subject:"Payroll notification — 3 Mar 2026",                 sender:"hr@hamiltonhospitality.co.nz",                           date:"2026-03-03"},
+  {id:88, cat:"pay",  subject:"Your payslip — 7 Mar 2026",                         sender:"payroll@cafegroup.co.nz",                                date:"2026-03-07"},
+  {id:89, cat:"pay",  subject:"Payslip — week ending 24 Mar 2026",                 sender:"noreply@myob.com",                                       date:"2026-03-24"},
+  {id:90, cat:"pay",  subject:"Weekly payslip — 21 Apr 2026",                      sender:"payroll@cafegroup.co.nz",                                date:"2026-04-21"},
+  {id:91,  cat:"supp", subject:"ASB: your support ticket #AS3821 has been resolved", sender:"support@asb.co.nz",                                   date:"2025-02-25"},
+  {id:92,  cat:"supp", subject:"Temu: we have responded to your query",              sender:"help@temu.com",                                        date:"2025-06-02"},
+  {id:93,  cat:"supp", subject:"Seek: account verification required",                sender:"support@seek.com.au",                                  date:"2025-01-30"},
+  {id:94,  cat:"supp", subject:"Niciasia Bank: your complaint has been received",    sender:"customercare@niciasia.com.np",                         date:"2025-07-15"},
+  {id:95,  cat:"supp", subject:"Waikato IT: your helpdesk ticket is closed",        sender:"it-support@waikato.ac.nz",                             date:"2025-09-08"},
+  {id:96,  cat:"supp", subject:"ASB: fraud alert — please verify recent transaction",sender:"support@asb.co.nz",                                   date:"2025-11-20"},
+  {id:97,  cat:"supp", subject:"Temu: refund update for order #TM8842",             sender:"help@temu.com",                                        date:"2025-06-10"},
+  {id:98,  cat:"supp", subject:"Support: password reset for student portal",        sender:"it-support@waikato.ac.nz",                             date:"2026-02-22"},
+  {id:99,  cat:"supp", subject:"ASB: response to your account query",               sender:"support@asb.co.nz",                                    date:"2026-03-18"},
+  {id:100, cat:"supp", subject:"Seek: profile verification complete",               sender:"support@seek.com.au",                                  date:"2026-01-25"},
+];
+
+const emails = RAW.map((e,i) => {
+  const [year,month,day] = e.date.split("-").map(Number);
+  return { ...e, year, month, day, preview: PREVIEWS[e.cat], idx: i };
+});
+emails.sort((a,b) => a.date.localeCompare(b.date));
+emails.forEach((e,i) => e.idx = i);
+
+// ── STATE ────────────────────────────────────────────────────
+let activeF  = new Set(CATKEYS);
+let searchQ  = "";
+let curView  = "tl";
+let sortMode = "dd";
+let selId    = null;
+let openStrips = {}; // { "yr-cat-mo": true }
+
+function vis() {
+  return emails.filter(e => {
+    if (!activeF.has(e.cat)) return false;
+    if (searchQ && !e.subject.toLowerCase().includes(searchQ) && !e.sender.toLowerCase().includes(searchQ)) return false;
+    return true;
+  });
+}
+
+function tog(btn) {
+  const f = btn.dataset.f;
+  if (activeF.has(f)) {
+    if (activeF.size <= 1) return;
+    activeF.delete(f);
+    btn.classList.remove("on");
+  } else {
+    activeF.add(f);
+    btn.classList.add("on");
+  }
+  refresh();
+}
+function doSearch(v) { searchQ = v.toLowerCase().trim(); refresh(); }
+function switchView(v) {
+  curView = v;
+  ["tl","list","heat"].forEach(n => {
+    document.getElementById("v-"+n).classList.toggle("on", n===v);
+    document.getElementById("btn-"+(n==="tl"?"tl":n==="list"?"list":"heat")).classList.toggle("on", n===v);
+  });
+  refresh();
+}
+
+// ── SIDEBAR ──────────────────────────────────────────────────
+function buildSidebar(V) {
+  const cc={}, yc={}, sc={};
+  V.forEach(e => {
+    cc[e.cat] = (cc[e.cat]||0)+1;
+    yc[e.year] = (yc[e.year]||0)+1;
+    const sn = e.sender.split("<")[0].trim();
+    sc[sn] = (sc[sn]||0)+1;
+  });
+  const maxC = Math.max(...Object.values(cc),1);
+  const maxY = Math.max(...Object.values(yc),1);
+
+  const cel = document.getElementById("side-cats"); cel.innerHTML="";
+  CATKEYS.forEach(k => {
+    const n=cc[k]||0; if(!n)return;
+    const t=CATS[k];
+    const d=document.createElement("div"); d.className="s-cat-row";
+    d.innerHTML=`<div class="s-cat-dot" style="background:${t.col}"></div>
+      <div style="flex:1"><div class="s-cat-name">${t.label}</div>
+      <div class="s-bar"><div class="s-fill" style="width:${n/maxC*100}%;background:${t.col}"></div></div></div>
+      <div class="s-cat-n">${n}</div>`;
+    d.onclick=()=>{ activeF=new Set([k]); document.querySelectorAll(".chip").forEach(c=>{ c.classList.toggle("on", c.dataset.f===k); }); refresh(); };
+    cel.appendChild(d);
+  });
+
+  const yel = document.getElementById("side-yrs"); yel.innerHTML="";
+  Object.entries(yc).sort((a,b)=>a[0]-b[0]).forEach(([yr,n])=>{
+    const d=document.createElement("div"); d.className="s-yr";
+    d.innerHTML=`<div class="s-yr-lbl">${yr}</div><div class="s-yr-track"><div class="s-yr-fill" style="width:${n/maxY*100}%"></div></div><div class="s-yr-n">${n}</div>`;
+    yel.appendChild(d);
+  });
+
+  const sel2=document.getElementById("side-snd"); sel2.innerHTML="";
+  const top=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxS=top[0]?.[1]||1;
+  top.forEach(([name,n])=>{
+    const short=name.replace(/^noreply@/,"").replace(/^no-reply@/,"").split("@")[0];
+    const d=document.createElement("div"); d.className="s-cat-row";
+    d.innerHTML=`<div style="flex:1"><div class="s-cat-name" style="font-size:11px">${short}</div>
+      <div class="s-bar"><div class="s-fill" style="width:${n/maxS*100}%;background:var(--sage)"></div></div></div>
+      <div class="s-cat-n">${n}</div>`;
+    sel2.appendChild(d);
+  });
+
+  document.getElementById("s-vis").textContent = V.length;
+  document.getElementById("hdr-pill").textContent = V.length+" emails";
+}
+
+// ── TIMELINE — swimlane per category ─────────────────────────
+function buildTimeline(V) {
+  const inner = document.getElementById("tl-inner"); inner.innerHTML="";
+
+  const byY={};
+  V.forEach(e=>{
+    if(!byY[e.year]) byY[e.year]={};
+    if(!byY[e.year][e.cat]) byY[e.year][e.cat]={};
+    if(!byY[e.year][e.cat][e.month]) byY[e.year][e.cat][e.month]=[];
+    byY[e.year][e.cat][e.month].push(e);
+  });
+
+  const maxN = Math.max(...Object.values(byY).flatMap(y=>
+    Object.values(y).flatMap(c=>Object.values(c).map(m=>m.length))), 1);
+
+  Object.entries(byY).sort((a,b)=>a[0]-b[0]).forEach(([yr, cats])=>{
+    const total = Object.values(cats).flat().flatMap(x=>Object.values(x).flat()).length;
+    const sec = document.createElement("div");
+    sec.style.marginBottom="36px";
+    sec.innerHTML=`<div class="tl-head">
+      <div class="tl-year-label">${yr}</div>
+      <div class="tl-year-sub">${total} email${total!==1?"s":""}</div>
+    </div>`;
+
+    // month ruler
+    const ruler=document.createElement("div"); ruler.className="tl-ruler";
+    ruler.innerHTML=`<div></div>${MOS.map(m=>`<div class="tl-mo-lbl">${m}</div>`).join("")}`;
+    sec.appendChild(ruler);
+
+    // one swimlane per active category
+    const activeCats = CATKEYS.filter(k=>activeF.has(k));
+    activeCats.forEach(k=>{
+      const t=CATS[k];
+      const lane=document.createElement("div"); lane.className="tl-lane fadein";
+      lane.innerHTML=`<div class="tl-lane-lbl" style="color:${t.col}">${t.label}</div>`;
+      Array.from({length:12},(_,mi)=>{
+        const mo=mi+1;
+        const items=(cats[k]&&cats[k][mo])||[];
+        const cell=document.createElement("div"); cell.className="tl-cell";
+        cell.title=`${t.label} · ${MOS[mi]} ${yr}: ${items.length} email${items.length!==1?"s":""}`;
+        const fill=document.createElement("div"); fill.className="tl-cell-fill";
+        fill.style.height = items.length ? Math.max(20, Math.round(items.length/maxN*100))+"%" : "0";
+        fill.style.background = t.col;
+        fill.style.opacity = "0.65";
+        cell.appendChild(fill);
+        if(items.length){
+          const n=document.createElement("div"); n.className="tl-cell-n";
+          n.textContent=items.length;
+          cell.appendChild(n);
+          const stripId=`s-${yr}-${k}-${mo}`;
+          cell.onclick=()=>toggleStrip(yr, k, mo, stripId, items, t);
+        }
+        lane.appendChild(cell);
+      });
+      sec.appendChild(lane);
+
+      // strip placeholder row (spans all 12 cols)
+      const stripRow=document.createElement("div"); stripRow.className="tl-lane";
+      stripRow.innerHTML=`<div></div>`;
+      const stripWrap=document.createElement("div");
+      stripWrap.style.gridColumn="2/14";
+      const strip=document.createElement("div");
+      strip.className="tl-strip"; strip.id=`s-${yr}-${k}`;
+      stripWrap.appendChild(strip);
+      stripRow.appendChild(stripWrap);
+      sec.appendChild(stripRow);
+    });
+
+    inner.appendChild(sec);
+  });
+}
+
+function toggleStrip(yr, k, mo, id, items, t) {
+  const strip=document.getElementById(`s-${yr}-${k}`);
+  if(!strip) return;
+  // if same month already open, close it
+  if(strip.classList.contains("open") && strip.dataset.mo===String(mo)){
+    strip.classList.remove("open"); strip.innerHTML=""; return;
+  }
+  strip.dataset.mo=mo;
+  strip.innerHTML=`<div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:${t.col};margin-bottom:6px">${t.label} · ${MOS[mo-1]} ${yr}</div>`;
+  items.forEach(e=>{
+    const short=e.sender.includes("<")?e.sender.split("<")[0].trim():e.sender;
+    const row=document.createElement("div"); row.className="erow fadein";
+    row.innerHTML=`<div class="edot" style="background:${t.col}"></div>
+      <div class="esubj">${e.subject}</div>
+      <div class="eto">${short}</div>
+      <div class="edt">${e.date}</div>`;
+    row.onclick=()=>openDrawer(e);
+    strip.appendChild(row);
+  });
+  strip.classList.add("open");
+}
+
+// ── LIST GRID ────────────────────────────────────────────────
+function buildList(V) {
+  let sorted=[...V];
+  if(sortMode==="dd") sorted.sort((a,b)=>b.date.localeCompare(a.date));
+  else if(sortMode==="da") sorted.sort((a,b)=>a.date.localeCompare(b.date));
+  else if(sortMode==="cat") sorted.sort((a,b)=>a.cat.localeCompare(b.cat));
+  else sorted.sort((a,b)=>a.sender.localeCompare(b.sender));
+
+  const list=document.getElementById("elist"); list.innerHTML="";
+  document.getElementById("list-cnt").textContent=sorted.length+" emails";
+
+  if(!sorted.length){
+    list.style.display="block";
+    list.innerHTML=`<div style="text-align:center;padding:80px 20px;color:var(--muted)">
+      <div style="font-size:32px;margin-bottom:12px">🌿</div>
+      <div style="font-family:'Fraunces',serif;font-size:18px;font-weight:300">No emails match your filters</div>
+      <div style="font-size:13px;margin-top:6px">Try adjusting the category chips above</div>
+    </div>`;
+    return;
+  }
+  list.style.display="grid";
+
+  sorted.forEach((e,i)=>{
+    const t=CATS[e.cat];
+    const short=e.sender.includes("<")?e.sender.split("<")[0].trim():e.sender;
+    const card=document.createElement("div"); card.className="ecard fadein";
+    card.style.animationDelay=(i%20)*.02+"s";
+    card.style.setProperty("--card-col", t.col);
+    card.querySelector?.("::before");
+    // left accent via inline style on ::before equivalent
+    card.style.borderLeftColor = t.col;
+    card.style.borderLeftWidth = "3px";
+    card.innerHTML=`
+      <div class="ecard-top">
+        <span class="ecard-tag" style="background:${t.bg};color:${t.col}">${t.label}</span>
+        <span class="ecard-date">${e.date}</span>
+      </div>
+      <div class="ecard-subj">${e.subject}</div>
+      <div class="ecard-from">From: ${short}</div>`;
+    card.onclick=()=>openDrawer(e);
+    list.appendChild(card);
+  });
+}
+
+// ── DOT MAP ──────────────────────────────────────────────────
+function buildHeatmap(V) {
+  const inner=document.getElementById("heat-inner"); inner.innerHTML="";
+
+  const grid={};
+  V.forEach(e=>{
+    if(!grid[e.year]) grid[e.year]={};
+    if(!grid[e.year][e.month]) grid[e.year][e.month]=[];
+    grid[e.year][e.month].push(e);
+  });
+
+  const wrap=document.createElement("div");
+  wrap.innerHTML=`<div class="ht-title">Email Dot Map</div>
+    <div class="ht-sub">Each dot = one email, coloured by category. Click any month cell to open the first email in that month. Busier months show more dots.</div>`;
+
+  const hg=document.createElement("div"); hg.className="hm-grid";
+  hg.innerHTML=`<div></div>${MOS.map(m=>`<div class="hm-col-lbl">${m}</div>`).join("")}`;
+
+  [2025,2026].forEach(yr=>{
+    hg.innerHTML+=`<div class="hm-row-lbl">${yr}</div>`;
+    MOS.forEach((_,mi)=>{
+      const mo=mi+1;
+      const items=(grid[yr]&&grid[yr][mo])||[];
+      const cell=document.createElement("div"); cell.className="hm-cell";
+      cell.title=`${MOS[mi]} ${yr}: ${items.length} email${items.length!==1?"s":""}`;
+      const nLabel=document.createElement("div"); nLabel.className="hm-cell-n";
+      nLabel.textContent=items.length||"";
+      cell.appendChild(nLabel);
+      // dot matrix
+      const dots=document.createElement("div"); dots.className="hm-dots";
+      items.slice(0,20).forEach(e=>{
+        const d=document.createElement("div"); d.className="hm-dot";
+        d.style.background=CATS[e.cat].col;
+        d.title=e.subject;
+        d.onclick=(ev)=>{ev.stopPropagation();openDrawer(e);};
+        dots.appendChild(d);
+      });
+      if(items.length>20){
+        const more=document.createElement("div");
+        more.style.cssText="font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--muted);align-self:flex-end";
+        more.textContent=`+${items.length-20}`;
+        dots.appendChild(more);
+      }
+      cell.appendChild(dots);
+      if(items.length) cell.onclick=()=>openDrawer(items[0]);
+      hg.appendChild(cell);
+    });
+  });
+  wrap.appendChild(hg);
+
+  // legend
+  const leg=document.createElement("div"); leg.className="hm-legend";
+  CATKEYS.forEach(k=>{
+    if(!activeF.has(k)) return;
+    const t=CATS[k];
+    leg.innerHTML+=`<div class="hm-leg-item"><div class="hm-leg-dot" style="background:${t.col}"></div>${t.label}</div>`;
+  });
+  wrap.appendChild(leg);
+
+  // breakdown bars
+  const cc={}; V.forEach(e=>cc[e.cat]=(cc[e.cat]||0)+1);
+  const maxC=Math.max(...Object.values(cc),1);
+  const bd=document.createElement("div"); bd.className="hm-breakdown";
+  bd.innerHTML=`<div class="s-section-title" style="margin-bottom:12px">Volume by category</div>`;
+  CATKEYS.forEach(k=>{
+    const t=CATS[k]; const n=cc[k]||0; if(!n)return;
+    const row=document.createElement("div"); row.className="hm-brow";
+    row.innerHTML=`<div class="hm-bsw" style="background:${t.col}"></div>
+      <div class="hm-blbl">${t.label}</div>
+      <div class="hm-btrack"><div class="hm-bfill" style="width:${n/maxC*100}%;background:${t.col}"></div></div>
+      <div class="hm-bval">${n}</div>`;
+    bd.appendChild(row);
+  });
+  wrap.appendChild(bd);
+  inner.appendChild(wrap);
+}
+
+// ── DRAWER ───────────────────────────────────────────────────
+function openDrawer(e) {
+  selId=e.id;
+  const t=CATS[e.cat];
+  const V=vis(); const pos=V.findIndex(x=>x.id===e.id);
+  const short=e.sender.includes("<")?e.sender.split("<")[0].trim():e.sender;
+  const related=V.filter(x=>x.id!==e.id&&(x.sender===e.sender||x.cat===e.cat)).slice(0,4);
+  const relH=related.map(r=>{
+    return `<div class="d-rel-item" onclick="openDrawer(emails.find(x=>x.id===${r.id}))">
+      <div style="width:8px;height:8px;border-radius:2px;flex-shrink:0;background:${CATS[r.cat].col}"></div>
+      <div style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px">${r.subject}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0;padding-left:6px">${r.date}</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("dcontent").innerHTML=`
+    <div class="d-accent-bar" style="background:${t.col}"></div>
+    <div class="d-subj">${e.subject}</div>
+    <div style="margin:10px 0 14px">
+      <div class="d-row"><span class="d-key">From</span><span class="d-val" style="font-size:10px">${short}</span></div>
+      <div class="d-row"><span class="d-key">Date</span><span class="d-val">${e.date}</span></div>
+      <div class="d-row"><span class="d-key">Category</span><span class="d-val" style="color:${t.col}">${t.label}</span></div>
+      <div class="d-row"><span class="d-key">Email #</span><span class="d-val">${pos+1} of ${V.length}</span></div>
+    </div>
+    <div class="d-body">${e.preview}</div>
+    <div class="d-navs">
+      <button class="d-nav" onclick="stepDrawer(-1)">← Previous</button>
+      <button class="d-nav" onclick="stepDrawer(1)">Next →</button>
+    </div>
+    ${related.length?`<div class="d-rel-title">Related — same sender / category</div>${relH}`:""}`;
+  document.getElementById("drawer").classList.add("open");
+}
+function stepDrawer(dir) {
+  const V=vis(); const pos=V.findIndex(x=>x.id===selId);
+  const next=V[(pos+dir+V.length)%V.length];
+  if(next) openDrawer(next);
+}
+function closeDrawer() { document.getElementById("drawer").classList.remove("open"); }
+
+// ── REFRESH ──────────────────────────────────────────────────
+function refresh() {
+  const V=vis();
+  buildSidebar(V);
+  if(curView==="tl")   buildTimeline(V);
+  else if(curView==="list") buildList(V);
+  else buildHeatmap(V);
+}
+window.addEventListener("load",()=>{ buildSidebar(emails); buildTimeline(emails); });
+</script>
+</body>
+</html>
